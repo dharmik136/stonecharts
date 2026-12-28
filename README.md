@@ -1,5 +1,12 @@
 # StoneCharts
 
+<p>
+<picture>
+<source media="(max-width: 600px)" srcset=".github/assets/banner-stonecharts-phone.svg">
+<img src=".github/assets/banner-stonecharts.svg" width="100%" alt="StoneCharts. Four charts drawn by the library, and the same SHA-256 fingerprint for the file written by Python and by Go.">
+</picture>
+</p>
+
 [![CI](https://github.com/dharmik136/stonecharts/actions/workflows/quality.yml/badge.svg)](https://github.com/dharmik136/stonecharts/actions/workflows/quality.yml)
 ![License: Proprietary](https://img.shields.io/badge/license-Proprietary-red)
 ![Python ≥3.9](https://img.shields.io/badge/python-%E2%89%A53.9-3776AB)
@@ -8,13 +15,23 @@
 ![Release: 0.0.0.34](https://img.shields.io/badge/release-0.0.0.34-6f42c1)
 ![Dependencies: 0](https://img.shields.io/badge/runtime_deps-0-brightgreen)
 
-**Visual Integrity Infrastructure** for deterministic reporting charts — one governed
-JSON specification, certified Python and Go renderers producing byte-identical SVG,
-and conformance evidence that checks certified fixtures across language and release
-boundaries within the documented environment profile.
+StoneCharts is a charting library. You describe a chart in one JSON file; the Python
+renderer and the Go renderer each draw it as an SVG image, and golden tests check that
+they write exactly the same file.
 
-> **Not** a fork or copy of any commercial charting library. Every renderer is written
-> from scratch. All rights reserved.
+The source is public to read. It is proprietary software: see [License](#license) before
+running or reusing it.
+
+<p align="center">
+<picture>
+<source media="(min-width: 768px) and (prefers-color-scheme: dark)" srcset=".github/assets/gallery-dark.svg">
+<source media="(prefers-color-scheme: dark)" srcset=".github/assets/gallery-dark-phone.svg">
+<source media="(min-width: 768px)" srcset=".github/assets/gallery-light.svg">
+<img src=".github/assets/gallery-light-phone.svg" width="100%" alt="Example charts drawn by StoneCharts, including Bollinger bands, a profit waterfall and a traffic heatmap.">
+</picture>
+</p>
+
+Drawn by the library from the example specs in [`charts/`](charts/).
 
 ---
 
@@ -28,44 +45,28 @@ boundaries within the documented environment profile.
   only *enhances* it.
 - **Zero runtime dependencies.** Both the Python package and Go module ship with zero
   runtime dependencies.
-- **Formal conformance proofs.** [StoneVerify](#stoneverify) produces local evidence
-  bundles proving visual integrity between releases — auditable artifacts, not just
-  test assertions.
-- **Governed engineering.** Formal decisions, requirements traceability, evidence
-  packs, and a [multi-job CI pipeline](#ci). Every chart type is admitted through a
-  governed process with its own decision record.
+- **Evidence you can read.** [StoneVerify](#stoneverify) saves a folder of results,
+  hashes and a report for each check.
+- **Governed engineering.** Written decisions, requirements traceability and a
+  [multi-job CI pipeline](#ci).
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────┐
-│  Chart Spec (JSON)                                  │
-│  spec/chart-spec.schema.json                        │
-├──────────────────────┬──────────────────────────────┤
-│  Python Renderer     │  Go Renderer                 │
-│  libs/python/        │  libs/go/                    │
-├──────────────────────┴──────────────────────────────┤
-│              Deterministic SVG                      │
-│              (byte-identical across languages)      │
-├─────────────────────────────────────────────────────┤
-│  Interaction Runtime (optional enhancement)         │
-│  runtime/chart-interactions.js                      │
-│  Tooltip · Crosshair · Legend toggle · Keyboard nav │
-│  Screen-reader summary · Navigable data table       │
-├─────────────────────────────────────────────────────┤
-│         Self-contained interactive HTML              │
-└─────────────────────────────────────────────────────┘
-```
+<p align="center">
+<picture>
+<source media="(max-width: 600px)" srcset=".github/assets/how-phone.svg">
+<img src=".github/assets/how.svg" width="100%" alt="One spec file, profit-bridge.json, goes to the Python renderer and the Go renderer. Both write the same SVG of 6,420 bytes.">
+</picture>
+</p>
 
-1. A **spec** — a language-agnostic JSON recipe (type, data, axes, titles, colors).
+1. A **spec** is a language-neutral JSON recipe (type, data, axes, titles, colours).
    Schema: [`spec/chart-spec.schema.json`](spec/chart-spec.schema.json).
 2. A **renderer** per language turns the spec into an **SVG** that follows the
-   [SVG DOM contract](spec/svg-contract.md).
-3. The shared **interaction runtime**
-   ([`runtime/chart-interactions.js`](runtime/chart-interactions.js)) enhances that
-   SVG with tooltip, crosshair, legend toggle, keyboard navigation, and accessibility
-   (screen-reader summary + navigable data table). Output is a single, self-contained
-   interactive HTML file.
+   [SVG DOM contract](spec/svg-contract.md). The renderers also write a screen-reader
+   summary into the SVG and a hidden data table into the HTML.
+3. The optional **interaction runtime**
+   ([`runtime/chart-interactions.js`](runtime/chart-interactions.js)) adds tooltip,
+   crosshair, legend toggle and keyboard navigation, in one self-contained HTML file.
 
 ## Requirements
 
@@ -73,10 +74,10 @@ boundaries within the documented environment profile.
 |------------|---------|
 | Python     | ≥ 3.9   |
 | Go         | ≥ 1.26  |
-| Browser (for interactive HTML) | Any modern browser |
+| Browser (for interactive HTML) | Tested in Chromium |
 
-Both renderers have **zero runtime dependencies**. Dev/test dependencies are listed
-in [`pyproject.toml`](libs/python/pyproject.toml) and [`go.mod`](libs/go/go.mod).
+Both renderers have **zero runtime dependencies**. Test tools for Python are listed in
+[`pyproject.toml`](libs/python/pyproject.toml); the Go module needs none.
 
 ## Distribution and installation status
 
@@ -99,9 +100,13 @@ module requires an approved ecosystem mapping; the project must not invent a
 
 ## Quickstart
 
+For authorised users: running or reusing the code needs written permission
+([LICENSE](LICENSE)).
+
 ### Python
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 cd libs/python
 pip install -e .
 python examples/line_basic.py       # writes examples/line_basic.out.html
@@ -126,6 +131,8 @@ go test ./...                                              # golden test vs shar
 go run ./cmd/line_basic ../../charts/line-basic/examples/basic.json out.svg out.html
 ```
 
+Inside this checkout:
+
 ```go
 import "stonecharts"
 
@@ -140,6 +147,8 @@ by golden tests and requalified together in `0.0.0.34`. The executable
 [`37 × 8` certification ledger](docs/quality/certification-ledger.json) records the
 evidence behind every chart and gate.
 
+Heatmap, the 37th, was added after `0.0.0.34` and is not in a tagged version yet.
+
 | Tier | Count | Meaning |
 |------|-------|---------|
 | **Certified** | 37 | Passes all SC-CERT gates within the documented guarantee boundary |
@@ -147,6 +156,9 @@ evidence behind every chart and gate.
 | **Experimental** | 0 | No chart types are outside the certified tier |
 
 ### Certified (37 types)
+
+<details>
+<summary>The full list, with the release version recorded for each chart in <code>spec/capabilities.json</code></summary>
 
 | Chart | ID | Release |
 |-------|----|---------|
@@ -188,6 +200,8 @@ evidence behind every chart and gate.
 | Parliament | `parliament` | 0.0.0.32 |
 | Heatmap | `heatmap` | 0.0.0.35 |
 
+</details>
+
 ### Candidate (0 types)
 
 No candidate chart types.
@@ -211,8 +225,7 @@ applicability boundaries documented in the
   no browser or JS needed to produce it; the runtime only *enhances* an
   already-complete chart.
 - **Cross-language byte parity** is verified per fixture by golden tests in both
-  languages; it is a guarantee for *covered* specs, not an untested claim for every
-  possible input (see [`docs/robustness.md`](docs/robustness.md)).
+  languages; it is a guarantee for *covered* specs, not for every possible input.
 - **Interactivity and accessibility are optional layers.** Disable the a11y layer
   with `a11y: false`; the interactive HTML is one self-contained file.
 - **Export is out of scope of the core.** PDF/PNG/email delivery is a downstream
@@ -220,9 +233,8 @@ applicability boundaries documented in the
 
 ## StoneVerify
 
-StoneVerify is the conformance proof system: it renders a chart spec, compares the
-output against an approved baseline, and produces a local evidence bundle proving
-visual integrity.
+StoneVerify draws a chart, compares the file with an approved copy or with the other
+language, and saves a folder with the result, the hashes and a report.
 
 ```bash
 # Create an approved baseline
@@ -257,7 +269,7 @@ libs/python/     Python renderer (stonecharts package)
 libs/go/         Go renderer (stonecharts module)
 docs/            Governance, architecture, contracts, quality, releases
 tools/           Build, check, and verification scripts
-site/            Gated demo site (Astro)
+site/            Source of the demo site (Astro)
 CHARTS.md        Data shape + intent → chart type router
 CHANGELOG.md     Full release history
 ```
@@ -276,25 +288,24 @@ CHANGELOG.md     Full release history
 | Certification matrix | [`docs/quality/certification-matrix.md`](docs/quality/certification-matrix.md) |
 | StoneVerify quick start | [`docs/quality/stoneverify-quickstart.md`](docs/quality/stoneverify-quickstart.md) |
 | Threat model | [`docs/security/threat-model.md`](docs/security/threat-model.md) |
-| Decision log (60 decisions) | [`docs/project/decisions.md`](docs/project/decisions.md) |
-
-Execution is tracked in the private
-[StoneCharts GitHub Project](https://github.com/users/dharmik136/projects/2).
+| Decision log | [`docs/project/decisions.md`](docs/project/decisions.md) |
 
 ## CI
 
-The [quality workflow](.github/workflows/quality.yml) runs on every push and pull
-request with 14 jobs:
+The [quality workflow](.github/workflows/quality.yml) runs on every pull request and
+every push to `main`; the badge at the top shows whether it currently passes. It has 14
+jobs, two of which run only on pull requests:
 
 - **Lint and static analysis** — ruff, mypy, go vet, golangci-lint, CodeQL
 - **Cross-platform tests** — Python 3.9 + 3.14, Go, on Ubuntu and Windows
 - **Wheel install smoke test** — build, install, and verify all 37 chart types
 - **Documentation validation** — structure, metadata, and cross-references
-- **Cross-language parity** — Python/Go byte-identical output verification
+- **Validator check** — 144 deliberately broken chart specs must all be rejected
 - **Schema compatibility** — backward-compatibility check on PRs
 - **StoneVerify pilot gate** — full conformance proof with artifact upload
 - **Browser qualification** — one Playwright interaction/accessibility test per
   certified chart type
+- **Admission and evidence checks** — new chart types and the certification records
 
 ## Contributing
 
