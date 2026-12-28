@@ -13,8 +13,8 @@ const CHART_TYPES = capabilityRegistry.chartTypes
   .filter((chart) => chart.tier === 'certified')
   .map((chart) => (chart.id === 'line' ? 'line-basic' : chart.id));
 
-if (CHART_TYPES.length !== 36 || new Set(CHART_TYPES).size !== CHART_TYPES.length) {
-  throw new Error(`Expected 36 unique certified chart directories, found ${CHART_TYPES.length}`);
+if (CHART_TYPES.length !== 37 || new Set(CHART_TYPES).size !== CHART_TYPES.length) {
+  throw new Error(`Expected 37 unique certified chart directories, found ${CHART_TYPES.length}`);
 }
 
 async function ensureDir(dir) {
